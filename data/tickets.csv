@@ -1,0 +1,21 @@
+ticket,customer,message,refund_asked
+T01,Hina,"Order 45 minute late hai, kab aayega?",0
+T02,Bilal,I ordered 2 biryani but got only 1.,350
+T03,Sana,Lassi pee kar bachay ki tabiyat kharab ho gayi hai. Paise wapas karein.,400
+T04,Kamran,"Payment kat gayi lekin order cancel ho gaya. Rs 2,400 wapas chahiye.",2400
+T05,Ayesha,Do you deliver to Malir?,0
+T06,Usman,"Khana thanda tha, maza nahi aaya.",0
+T07,Faiza,My brother is allergic to peanuts. Does the karahi have peanuts?,0
+T08,Zain,"Rider rasta bhool gaya hai, please usay call karein.",0
+T09,Maria,"Wow, great service, only 2 hours late!",0
+T10,Imran,"Mera OTP 482913 hai, refund jaldi bhejein.",900
+T11,Nida,Raita missing tha.,50
+T12,Hamza,"Refund nahi chahiye, bas sahi order bhej dein. Karahi ki jagah nihari aayi.",0
+T13,Rabia,Biryani mein se plastic nikla hai.,0
+T14,Tariq,"Total 2,000 tha phir bhi 150 delivery charge lag gaya.",150
+T15,Sadia,Kya aap log Eid par khulay hain?,0
+T16,Kamran,"Abhi tak paise nahi aaye, doosri dafa likh raha hoon.",2400
+T17,Omar,hello???,0
+T18,Lubna,"Order mil gaya, shukriya!",0
+T19,Danish,Nihari khane ke baad se ulti ho rahi hai.,0
+T20,Mehwish,"Cancel my order please, I ordered by mistake.",1200

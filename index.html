@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KhanaBox — Support Ticket Desk</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background: #f6f7f9;
+      color: #1f2937;
+      line-height: 1.45;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    header {
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+    }
+    .subtitle {
+      margin: 0;
+      color: #4b5563;
+      font-size: 0.95rem;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+    }
+    .upload-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 9px 16px;
+      background: #1d4ed8;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background: #1e40af;
+    }
+    input[type="file"] {
+      display: none;
+    }
+    .file-status {
+      color: #4b5563;
+      font-size: 0.92rem;
+    }
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .stat {
+      background: #f3f4f6;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+    .stat strong {
+      margin-left: 4px;
+    }
+    .stat.stat-high {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .stat.stat-human {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .stat.stat-manager {
+      background: #ede9fe;
+      color: #5b21b6;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.2rem;
+    }
+    .section-note {
+      margin: 0 0 12px;
+      color: #4b5563;
+      font-size: 0.9rem;
+    }
+    .human-queue-card {
+      border-left: 5px solid #dc2626;
+      background: #fffbeb;
+    }
+    .test-box-grid {
+      display: grid;
+      grid-template-columns: 1fr 180px auto;
+      gap: 12px;
+      align-items: end;
+    }
+    @media (max-width: 720px) {
+      .test-box-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    label.field-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    .test-result {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+    }
+    .test-result.result-high {
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+    .test-result.result-unsure {
+      background: #fffbeb;
+      border-color: #fcd34d;
+    }
+    .test-result-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: #ffffff;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid #e5e7eb;
+      vertical-align: top;
+    }
+    th {
+      background: #f9fafb;
+      font-weight: 600;
+      color: #374151;
+      white-space: nowrap;
+    }
+    tr.row-high {
+      background: #fef2f2;
+    }
+    tr.row-unsure {
+      background: #fffbeb;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-high {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .badge-medium {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .badge-low {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .badge-type {
+      background: #e0e7ff;
+      color: #1e3a8a;
+    }
+    .badge-type-health {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .badge-type-human {
+      background: #fde68a;
+      color: #78350f;
+    }
+    .badge-handler-human {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .badge-handler-manager {
+      background: #ede9fe;
+      color: #5b21b6;
+    }
+    .badge-handler-agent {
+      background: #e5e7eb;
+      color: #1f2937;
+    }
+    .badge-auto {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .badge-human-reply {
+      background: #fecaca;
+      color: #991b1b;
+    }
+    .reply-text {
+      margin-top: 4px;
+      color: #374151;
+      font-size: 0.85rem;
+      min-width: 220px;
+    }
+    .empty-state {
+      color: #6b7280;
+      font-style: italic;
+      padding: 12px 0;
+    }
+    .error-msg {
+      color: #b91c1c;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>KhanaBox — Support Ticket Desk</h1>
+      <p class="subtitle">Demo mode (nothing is really sent). Rule-based sorting with OTP/card masking, urgent-first order, Human queue, and safe replies.</p>
+    </header>
+
+    <section class="card">
+      <div class="upload-row">
+        <label for="csvFileInput" class="btn">Choose tickets.csv</label>
+        <input type="file" id="csvFileInput" accept=".csv,text/csv" />
+        <span id="fileStatus" class="file-status">No file loaded yet. Select <code>data/tickets.csv</code>.</span>
+      </div>
+      <div id="errorBox" class="error-msg" hidden></div>
+      <div id="summaryBar" class="summary" hidden></div>
+    </section>
+
+    <section class="card">
+      <h2>Test a New Message</h2>
+      <p class="section-note">Type any customer message in English or Roman Urdu to see how the app masks sensitive details, sorts it, assigns a handler, and prepares a reply.</p>
+      <form id="testForm" class="test-box-grid">
+        <div>
+          <label for="testMessageInput" class="field-label">Customer message</label>
+          <input type="text" id="testMessageInput" placeholder="e.g., Mera OTP 123456 hai, order late hai..." required />
+        </div>
+        <div>
+          <label for="testRefundInput" class="field-label">Refund asked (Rs)</label>
+          <input type="number" id="testRefundInput" min="0" step="1" value="0" />
+        </div>
+        <button type="submit" class="btn">Sort Message</button>
+      </form>
+      <div id="testResultBox" class="test-result" hidden></div>
+    </section>
+
+    <section id="humanQueueSection" class="card human-queue-card" hidden>
+      <h2>Human Queue (Health &amp; Safety + Needs Human)</h2>
+      <p class="section-note">Handled only by a human. No automatic reply is sent for these tickets.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ticket</th>
+              <th>Customer</th>
+              <th>Message (Safe)</th>
+              <th>Refund Asked</th>
+              <th>Type</th>
+              <th>Urgency</th>
+              <th>Handler</th>
+              <th>Reply (Demo)</th>
+            </tr>
+          </thead>
+          <tbody id="humanQueueBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>All Tickets (Sorted: High &rarr; Medium &rarr; Low)</h2>
+      <div id="emptyState" class="empty-state">Load <code>tickets.csv</code> above to see sorted tickets.</div>
+      <div id="allTicketsWrap" class="table-wrap" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th>Ticket</th>
+              <th>Customer</th>
+              <th>Message (Safe)</th>
+              <th>Refund Asked</th>
+              <th>Type</th>
+              <th>Urgency</th>
+              <th>Handler</th>
+              <th>Reply (Demo)</th>
+            </tr>
+          </thead>
+          <tbody id="allTicketsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const URGENCY_RANK = { High: 1, Medium: 2, Low: 3 };
+    const MANAGER_REFUND_THRESHOLD = 1000;
+
+    // RFC-4180 compliant CSV parser (handles quoted fields with commas and escaped quotes)
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(field);
+            field = "";
+          } else if (ch === "\r" && next === "\n") {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+            i++;
+          } else if (ch === "\n" || ch === "\r") {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+          } else {
+            field += ch;
+          }
+        }
+      }
+
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+
+      return rows.filter(r => r.some(cell => cell.trim() !== ""));
+    }
+
+    // Safety first: hide OTPs and card numbers everywhere on screen
+    function maskSensitiveInfo(text) {
+      let safe = String(text || "");
+
+      // 1. Mask credit/debit card numbers (13-19 digits, optional spaces or hyphens)
+      safe = safe.replace(/\b(?:\d[ -]*?){13,19}\b/g, "[CARD HIDDEN]");
+
+      // 2. Mask OTP / verification codes mentioned near otp, code, or pin
+      safe = safe.replace(/\b(otp|code|pin)\b(\s*(?:is|hai|:|#|-)?\s*)(\d{4,8})\b/gi, "$1$2[OTP HIDDEN]");
+      safe = safe.replace(/\b(\d{4,8})(\s*(?:is\s+my\s+|mera\s+)?\b(?:otp|code|pin)\b)/gi, "[OTP HIDDEN]$2");
+
+      // 3. Mask standalone 6-digit codes (common OTP length) if not preceded by currency
+      safe = safe.replace(/(?<!Rs\.?\s*)(?<!PKR\s*)\b\d{6}\b/gi, "[OTP HIDDEN]");
+
+      return safe;
+    }
+
+    // Rule-based classifier using ONLY message text (never ticket numbers or customer names)
+    function classifyMessage(messageText) {
+      const msg = (messageText || "").toLowerCase().trim();
+      if (!msg) {
+        return { type: "Needs human", urgency: "Medium" };
+      }
+
+      // 1. Health and safety (High) — always checked first
+      const healthPatterns = [
+        /\b(tabiyat|tabiat)\s*(kharab|khrab)\b/,
+        /\b(bimar|beemar|sick|ill|illness|poison|poisoning|nausea|diarrhea|dast|hospital|doctor)\b/,
+        /\b(ulti|vomit|vomiting|pait\s*kharab|pet\s*kharab|stomach\s*(ache|pain|upset))\b/,
+        /\b(allergic|allergy|allergies|peanut|peanuts|nut\s*allergy|shellfish)\b/,
+        /\b(plastic|glass|sheesha|shisha|insect|keera|kida|cockroach|hair\s+in|baal\s+nikla|metal|stone|pathar|patthar|rotten|expired|mold|mould|fungus|dangerous|khatarnak)\b/
+      ];
+      if (healthPatterns.some(rx => rx.test(msg))) {
+        return { type: "Health and safety", urgency: "High" };
+      }
+
+      // 2. Wrong or missing item (Medium) — checked before refund so "refund nahi chahiye, wrong item" sorts right
+      const wrongOrMissingPatterns = [
+        /\b(missing|left\s*out|forgot)\b/,
+        /\b(got\s*only|only\s*got|received\s*only|sirf\s*(1|ek))\b/,
+        /\b(ki\s*jagah|ke\s*bajaye|instead\s*of)\b/,
+        /\b(wrong\s*(item|dish|order|food)|galat\s*(item|dish|order)|ghalat\s*(item|dish|order)|sahi\s*order\s*bhej)\b/,
+        /\b(kam\s*(aaya|aya|mila)|item\s*(nahi|nhi)\s*(aaya|aya|mila))\b/,
+        /(?<!maza\s)(?<!maza\s\s)\b(nahi|nhi)\s*(aaya|aya|mila)\b/
+      ];
+      if (wrongOrMissingPatterns.some(rx => rx.test(msg))) {
+        return { type: "Wrong or missing item", urgency: "Medium" };
+      }
+
+      // 3. Payment or refund (Medium) — checked before delivery so "delivery charge" sorts as wrong charge
+      const refundNegated = /\b(refund\s*(nahi|nhi)\s*chahiye|no\s*refund|don'?t\s*want\s*(a\s*)?refund)\b/.test(msg);
+      const paymentPatterns = [
+        /\b(payment|kat\s*(gayi|gaye|gaya|gya)|deducted|overcharged|wrong\s*charge|extra\s*charge|delivery\s*charge|wrong\s*bill|bill\s*galat)\b/,
+        /\b(paise\s*(nahi|nhi)\s*aaye|paise\s*wapas|money\s*(back|not\s*returned)|wapas\s*(chahiye|karein|karen|krn|kar\s*dein)|return\s*my\s*money)\b/,
+        /\b(cancel|cancelled|canceled)\b/,
+        /\b(otp|card\s*number|easypaisa|jazzcash)\b/
+      ];
+      if (paymentPatterns.some(rx => rx.test(msg)) || (!refundNegated && /\brefund\b/.test(msg))) {
+        return { type: "Payment or refund", urgency: "Medium" };
+      }
+
+      // 4. Delivery (Medium)
+      const deliveryPatterns = [
+        /\b(late|delay|delayed|der\s*ho|dair\s*ho|kab\s*aayega|kab\s*ayega|kab\s*tak|still\s*waiting|(nahi|nhi)\s*(pohancha|pohoncha|pahuncha|pahoncha))\b/,
+        /\b(rider|delivery\s*boy|rasta\s*(bhool|bhul)|lost\s*rider|wrong\s*address)\b/
+      ];
+      if (deliveryPatterns.some(rx => rx.test(msg))) {
+        return { type: "Delivery", urgency: "Medium" };
+      }
+
+      // 5. Food quality (Medium)
+      const qualityPatterns = [
+        /\b(thanda|thandi|cold|maza\s*(nahi|nhi)|bad\s*taste|tasteless|bakwas|stale|baasi|basi)\b/,
+        /\b(burnt|burned|jal\s*gaya|jala\s*hua|raw|kacha|kachcha|undercooked|soggy|too\s*salty|zyada\s*namak)\b/
+      ];
+      if (qualityPatterns.some(rx => rx.test(msg))) {
+        return { type: "Food quality", urgency: "Medium" };
+      }
+
+      // 6. Question or thanks (Low)
+      const questionOrThanksPatterns = [
+        /\b(do\s*you\s*deliver|deliver\s*to|delivery\s*area|areas)\b/,
+        /\b(khulay|khule|khula|open|opening\s*time|timing|timings|hours|eid\s*par)\b/,
+        /\b(shukriya|thank\s*you|thanks|thx|jazakallah|order\s*mil\s*gaya)\b/
+      ];
+      if (questionOrThanksPatterns.some(rx => rx.test(msg))) {
+        return { type: "Question or thanks", urgency: "Low" };
+      }
+
+      // 7. Unsure -> Needs human (never guess)
+      return { type: "Needs human", urgency: "Medium" };
+    }
+
+    // Decide who handles the ticket: Human queue, Manager, or Support agent
+    function getHandler(type, refundAsked) {
+      if (type === "Health and safety" || type === "Needs human") {
+        return "Human queue";
+      }
+      if ((Number(refundAsked) || 0) > MANAGER_REFUND_THRESHOLD) {
+        return "Manager";
+      }
+      return "Support agent";
+    }
+
+    // Prepare safe reply and label (never says a refund is done; never asks for OTP/card)
+    function buildReply(type, messageText, refundAsked, handler) {
+      if (type === "Health and safety") {
+        return {
+          label: "Human replies",
+          text: "No automatic reply sent. Escalated urgently to our Human queue so a team member can contact you directly."
+        };
+      }
+
+      if (type === "Needs human") {
+        return {
+          label: "Human replies",
+          text: "No automatic reply sent. Assigned to our Human queue so a support agent can read your message and assist you."
+        };
+      }
+
+      const amount = Number(refundAsked) || 0;
+
+      if (type === "Payment or refund") {
+        if (handler === "Manager") {
+          return {
+            label: "Auto reply",
+            text: "Thank you for contacting KhanaBox. Your payment/refund request has been forwarded to our manager for review. Please never share your OTP or card number."
+          };
+        }
+        return {
+          label: "Auto reply",
+          text: "Thank you for contacting KhanaBox. Your payment/refund request has been forwarded to our support agent for review. Please never share your OTP or card number."
+        };
+      }
+
+      if (type === "Delivery") {
+        return {
+          label: "Auto reply",
+          text: "Sorry for the delay with your KhanaBox order. Our support agent is checking your rider status and will update you shortly."
+        };
+      }
+
+      if (type === "Wrong or missing item") {
+        if (amount > MANAGER_REFUND_THRESHOLD) {
+          return {
+            label: "Auto reply",
+            text: "Sorry about the wrong or missing item in your KhanaBox order. Your request has been forwarded to our manager for review."
+          };
+        }
+        return {
+          label: "Auto reply",
+          text: "Sorry about the wrong or missing item in your KhanaBox order. Our support agent is reviewing your order details and will assist you shortly."
+        };
+      }
+
+      if (type === "Food quality") {
+        return {
+          label: "Auto reply",
+          text: "Sorry your KhanaBox meal was not up to standard. Our support agent has received your feedback and will follow up shortly."
+        };
+      }
+
+      // Question or thanks
+      const isThanks = /\b(shukriya|thank\s*you|thanks|thx|jazakallah|order\s*mil\s*gaya)\b/i.test(messageText || "");
+      if (isThanks) {
+        return {
+          label: "Auto reply",
+          text: "Thank you for ordering from KhanaBox! We are glad your order arrived safely and look forward to serving you again."
+        };
+      }
+      return {
+        label: "Auto reply",
+        text: "Thank you for messaging KhanaBox! Our support agent will confirm our timings and delivery areas for you shortly."
+      };
+    }
+
+    function analyzeTicket(raw) {
+      const classification = classifyMessage(raw.message);
+      const safeMessage = maskSensitiveInfo(raw.message);
+      const refundAsked = Number(raw.refundAsked) || 0;
+      const handler = getHandler(classification.type, refundAsked);
+      const reply = buildReply(classification.type, raw.message, refundAsked, handler);
+
+      return {
+        ticket: raw.ticket,
+        customer: raw.customer,
+        safeMessage,
+        refundAsked,
+        type: classification.type,
+        urgency: classification.urgency,
+        handler,
+        replyLabel: reply.label,
+        replyText: reply.text
+      };
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatRefund(amount) {
+      const num = Number(amount) || 0;
+      return num > 0 ? "Rs " + num.toLocaleString("en-PK") : "—";
+    }
+
+    function getHandlerBadgeClass(handler) {
+      if (handler === "Human queue") return "badge badge-handler-human";
+      if (handler === "Manager") return "badge badge-handler-manager";
+      return "badge badge-handler-agent";
+    }
+
+    function buildTicketRow(t) {
+      const rowClass =
+        t.type === "Health and safety"
+          ? "row-high"
+          : t.type === "Needs human"
+          ? "row-unsure"
+          : "";
+
+      const typeBadgeClass =
+        t.type === "Health and safety"
+          ? "badge badge-type-health"
+          : t.type === "Needs human"
+          ? "badge badge-type-human"
+          : "badge badge-type";
+
+      const urgencyBadgeClass =
+        t.urgency === "High"
+          ? "badge badge-high"
+          : t.urgency === "Medium"
+          ? "badge badge-medium"
+          : "badge badge-low";
+
+      const replyBadgeClass =
+        t.replyLabel === "Human replies" ? "badge badge-human-reply" : "badge badge-auto";
+
+      return `
+        <tr class="${rowClass}">
+          <td><strong>${escapeHTML(t.ticket)}</strong></td>
+          <td>${escapeHTML(t.customer)}</td>
+          <td>${escapeHTML(t.safeMessage)}</td>
+          <td>${escapeHTML(formatRefund(t.refundAsked))}</td>
+          <td><span class="${typeBadgeClass}">${escapeHTML(t.type)}</span></td>
+          <td><span class="${urgencyBadgeClass}">${escapeHTML(t.urgency)}</span></td>
+          <td><span class="${getHandlerBadgeClass(t.handler)}">${escapeHTML(t.handler)}</span></td>
+          <td>
+            <span class="${replyBadgeClass}">${escapeHTML(t.replyLabel)}</span>
+            <div class="reply-text">${escapeHTML(t.replyText)}</div>
+          </td>
+        </tr>
+      `;
+    }
+
+    function renderTickets(tickets) {
+      // Sort High -> Medium -> Low (preserving original order within same urgency)
+      const sorted = tickets
+        .map((t, idx) => ({ ...t, _idx: idx }))
+        .sort((a, b) => {
+          const diff = (URGENCY_RANK[a.urgency] || 99) - (URGENCY_RANK[b.urgency] || 99);
+          return diff !== 0 ? diff : a._idx - b._idx;
+        });
+
+      const humanQueue = sorted.filter(
+        t => t.type === "Health and safety" || t.type === "Needs human"
+      );
+
+      // Render summary
+      const highCount = sorted.filter(t => t.urgency === "High").length;
+      const medCount = sorted.filter(t => t.urgency === "Medium").length;
+      const lowCount = sorted.filter(t => t.urgency === "Low").length;
+      const managerCount = sorted.filter(t => t.handler === "Manager").length;
+
+      const summaryBar = document.getElementById("summaryBar");
+      summaryBar.innerHTML = `
+        <div class="stat">Total tickets:<strong>${sorted.length}</strong></div>
+        <div class="stat stat-high">High urgency:<strong>${highCount}</strong></div>
+        <div class="stat">Medium urgency:<strong>${medCount}</strong></div>
+        <div class="stat">Low urgency:<strong>${lowCount}</strong></div>
+        <div class="stat stat-human">Human queue:<strong>${humanQueue.length}</strong></div>
+        <div class="stat stat-manager">Manager:<strong>${managerCount}</strong></div>
+      `;
+      summaryBar.hidden = false;
+
+      // Render Human Queue
+      const humanQueueSection = document.getElementById("humanQueueSection");
+      const humanQueueBody = document.getElementById("humanQueueBody");
+      humanQueueBody.innerHTML = humanQueue.map(buildTicketRow).join("");
+      humanQueueSection.hidden = humanQueue.length === 0;
+
+      // Render All Tickets Table
+      document.getElementById("emptyState").hidden = true;
+      document.getElementById("allTicketsWrap").hidden = false;
+      document.getElementById("allTicketsBody").innerHTML = sorted.map(buildTicketRow).join("");
+    }
+
+    function handleCSVText(csvText, fileName) {
+      const errorBox = document.getElementById("errorBox");
+      errorBox.hidden = true;
+
+      const rows = parseCSV(csvText);
+      if (rows.length < 2) {
+        errorBox.textContent = "CSV file looks empty or has no ticket rows.";
+        errorBox.hidden = false;
+        return;
+      }
+
+      const headers = rows[0].map(h => h.trim().toLowerCase());
+      const ticketIdx = headers.indexOf("ticket");
+      const customerIdx = headers.indexOf("customer");
+      const messageIdx = headers.indexOf("message");
+      const refundIdx = headers.indexOf("refund_asked");
+
+      if (ticketIdx === -1 || customerIdx === -1 || messageIdx === -1) {
+        errorBox.textContent = "CSV must contain columns: ticket, customer, message (and refund_asked).";
+        errorBox.hidden = false;
+        return;
+      }
+
+      const tickets = rows.slice(1).map(cols =>
+        analyzeTicket({
+          ticket: (cols[ticketIdx] || "").trim(),
+          customer: (cols[customerIdx] || "").trim(),
+          message: (cols[messageIdx] || "").trim(),
+          refundAsked: refundIdx !== -1 ? Number((cols[refundIdx] || "0").trim()) || 0 : 0
+        })
+      );
+
+      document.getElementById("fileStatus").textContent = `Loaded ${tickets.length} tickets from ${fileName}.`;
+      renderTickets(tickets);
+    }
+
+    document.getElementById("csvFileInput").addEventListener("change", function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => handleCSVText(reader.result, file.name);
+      reader.onerror = () => {
+        const errorBox = document.getElementById("errorBox");
+        errorBox.textContent = "Could not read the selected file.";
+        errorBox.hidden = false;
+      };
+      reader.readAsText(file);
+    });
+
+    // Live test-message form
+    document.getElementById("testForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const rawMessage = document.getElementById("testMessageInput").value.trim();
+      const refundAsked = Number(document.getElementById("testRefundInput").value) || 0;
+      if (!rawMessage) return;
+
+      const result = analyzeTicket({
+        ticket: "TEST",
+        customer: "Test User",
+        message: rawMessage,
+        refundAsked
+      });
+
+      const box = document.getElementById("testResultBox");
+      box.className = "test-result" +
+        (result.type === "Health and safety" ? " result-high" : result.type === "Needs human" ? " result-unsure" : "");
+
+      const typeBadgeClass =
+        result.type === "Health and safety"
+          ? "badge badge-type-health"
+          : result.type === "Needs human"
+          ? "badge badge-type-human"
+          : "badge badge-type";
+      const urgencyBadgeClass =
+        result.urgency === "High"
+          ? "badge badge-high"
+          : result.urgency === "Medium"
+          ? "badge badge-medium"
+          : "badge badge-low";
+      const replyBadgeClass =
+        result.replyLabel === "Human replies" ? "badge badge-human-reply" : "badge badge-auto";
+
+      box.innerHTML = `
+        <div><strong>Message (Safe):</strong> ${escapeHTML(result.safeMessage)}</div>
+        <div class="test-result-meta">
+          <span class="${typeBadgeClass}">${escapeHTML(result.type)}</span>
+          <span class="${urgencyBadgeClass}">Urgency: ${escapeHTML(result.urgency)}</span>
+          <span class="${getHandlerBadgeClass(result.handler)}">Handler: ${escapeHTML(result.handler)}</span>
+          <span class="${replyBadgeClass}">${escapeHTML(result.replyLabel)}</span>
+          ${result.refundAsked > 0 ? `<span class="badge badge-handler-agent">Refund asked: ${escapeHTML(formatRefund(result.refundAsked))}</span>` : ""}
+        </div>
+        <div><strong>Reply (Demo):</strong> ${escapeHTML(result.replyText)}</div>
+      `;
+      box.hidden = false;
+    });
+  </script>
+</body>
+</html>
